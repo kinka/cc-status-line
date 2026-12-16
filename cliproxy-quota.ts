@@ -32,9 +32,9 @@ export type Provider = (typeof SUPPORTED_PROVIDERS)[number];
 const SUPPORTED_PROVIDER_SET = new Set<string>(SUPPORTED_PROVIDERS);
 const TIMEOUT_MS = 10_000;
 const CODEX_UA =
-  "codex_cli_rs/0.76.0 (Debian 13.0.0; x86_64) WindowsTerminal";
+  "codex_cli_rs/0.178.0 (Debian 13.0.0; x86_64) WindowsTerminal";
 const ANTIGRAVITY_UA =
-  "antigravity/cli/1.0.13 (aidev_client; os_type=darwin; arch=arm64)";
+  "antigravity/cli/1.5.25 (aidev_client; os_type=darwin; arch=arm64)";
 
 // antigravity 配额端点按官方客户端的候选顺序排列：
 // cloudcode-pa 主端点对部分账号返回“满额占位”响应（remaining=1 且
