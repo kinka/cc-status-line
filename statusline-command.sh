@@ -26,14 +26,20 @@ d7_used=$(echo "$_fields" | cut -f6)
 d7_reset=$(echo "$_fields" | cut -f7)
 model_id=$(echo "$_fields" | cut -f8)
 
-# User and path
-user=$(whoami)
+# Path
 # Show ~ for home directory prefix
 home="$HOME"
 display_path="${cwd#$home}"
 if [ "$display_path" != "$cwd" ]; then
   display_path="~$display_path"
 fi
+# 只保留最后两级目录,节省状态栏宽度
+case "$display_path" in
+  ?*/*/*)
+    _parent="${display_path%/*}"
+    display_path="${_parent##*/}/${display_path##*/}"
+    ;;
+esac
 
 # Git branch and status (skip optional locks)
 git_branch=""
@@ -326,10 +332,10 @@ fi
 # 有账户明细时别名已跟随额度类型；否则在模型旁展示，以便无额度时也能辨认线路。
 [ -n "$cliproxy_detail" ] && provider_str=""
 
-# Compose output: user  path  [git]  model  [time]  ctx | 官方额度 | CLIProxyAPI逐账户额度
+# Compose output: path  [git]  model  [time]  ctx | 官方额度 | CLIProxyAPI逐账户额度
 # 账户在终端宽度内保持同一行;超宽时只在账户边界换行,不拆散单个账户的额度窗口。
-_base_line=$(printf "${BOLD}${WHITE}%s${RESET} ${BOLD}${WHITE}%s${RESET}${GREEN}%s${RESET}  ${CYAN}%s${RESET}%s  [%s]%s%s%s" \
-  "$user" "$display_path" "$git_status_str" "$model" "$provider_str" "$time_str" "$ctx_str" "$quota_str" "$cliproxy_str")
+_base_line=$(printf "${BOLD}${WHITE}%s${RESET}${GREEN}%s${RESET}  ${CYAN}%s${RESET}%s  [%s]%s%s%s" \
+  "$display_path" "$git_status_str" "$model" "$provider_str" "$time_str" "$ctx_str" "$quota_str" "$cliproxy_str")
 
 # 优先使用继承的 COLUMNS,否则从控制终端读取;非交互环境回退到 120 列。
 terminal_cols=${COLUMNS:-}

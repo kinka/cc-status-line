@@ -432,6 +432,17 @@ describe("path and git", () => {
     return result.stdout.toString().trim();
   }
 
+  // 行首即路径:同时保证用户名不再出现。
+  test("starts with at most the last two path levels", () => {
+    expect(renderCwd(home)).toStartWith("~  Opus");
+    expect(renderCwd(join(home, "foo"))).toStartWith("~/foo  Opus");
+    expect(renderCwd(join(home, "space/chaos"))).toStartWith("space/chaos  Opus");
+    expect(renderCwd(join(home, "a b/中文/深 层"))).toStartWith("中文/深 层  Opus");
+    expect(renderCwd("/")).toStartWith("/  Opus");
+    expect(renderCwd("/no-such/dir")).toStartWith("/no-such/dir  Opus");
+    expect(renderCwd("/no-such/dir/leaf")).toStartWith("dir/leaf  Opus");
+  });
+
   test("shows the branch name, or the short hash on detached HEAD", async () => {
     const repo = join(home, "repo");
     await mkdir(repo);
