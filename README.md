@@ -6,6 +6,7 @@ Claude Code 状态栏与 CLIProxyAPI（CPA）多实例、多账户额度展示�
 
 ## 功能
 
+- 会话用量：以 `$` 显示 Claude Code 提供的会话累计费用估算（`cost.total_cost_usd`），按 API 标价折算，不是订阅实际扣费；非 Claude 模型可能不准，仅供比较相对大小。
 - Claude 官方订阅额度：`5h`、`7d`。
 - Codex / GPT：读取上游真实额度窗口；上游缺少 `5h` 时只显示 `7d`。
 - XAI / Grok：显示真实 weekly 额度（`wk`）。

@@ -470,3 +470,33 @@ describe("bun entry", () => {
     expect(stripAnsi(result.stdout.toString())).toStartWith("~/foo  Opus");
   });
 });
+
+describe("session cost", () => {
+  function renderCost(cost?: Record<string, unknown>): string {
+    const result = Bun.spawnSync({
+      cmd: ["sh", statusline],
+      stdin: Buffer.from(
+        JSON.stringify({
+          cwd: home,
+          model: { display_name: "Opus" },
+          context_window: { remaining_percentage: 73 },
+          cost,
+        }),
+      ),
+      env: { ...process.env, HOME: home, ANTHROPIC_BASE_URL: "", COLUMNS: "500" },
+    });
+    expect(result.exitCode).toBe(0);
+    return stripAnsi(result.stdout.toString());
+  }
+
+  test("shows the cumulative cost with two decimals", () => {
+    expect(renderCost({ total_cost_usd: 2.7897261 })).toContain("] $2.79 ctx:73%");
+    expect(renderCost({ total_cost_usd: 123.4 })).toContain("] $123.40 ctx:73%");
+  });
+
+  test("hides the cost when zero, negligible or missing", () => {
+    expect(renderCost({ total_cost_usd: 0 })).not.toContain("$");
+    expect(renderCost({ total_cost_usd: 0.00001 })).not.toContain("$");
+    expect(renderCost()).not.toContain("$");
+  });
+});

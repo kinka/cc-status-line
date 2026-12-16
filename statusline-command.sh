@@ -5,7 +5,7 @@
 input=$(cat)
 
 # Extract values from JSON input (single jq pass)
-# fields: cwd, model, ctx remaining, 5h/7d used%, 5h/7d reset epoch
+# fields: cwd, model, ctx remaining, 5h/7d used%, 5h/7d reset epoch, model id, session cost
 _fields=$(echo "$input" | jq -r '
   [ (.cwd // .workspace.current_dir // "."),
     (.model.display_name // "Claude"),
@@ -14,7 +14,8 @@ _fields=$(echo "$input" | jq -r '
     (.rate_limits.five_hour.resets_at // ""),
     (.rate_limits.seven_day.used_percentage // ""),
     (.rate_limits.seven_day.resets_at // ""),
-    (.model.id // "")
+    (.model.id // ""),
+    (.cost.total_cost_usd // "")
   ] | @tsv')
 
 cwd=$(echo "$_fields" | cut -f1)
@@ -25,6 +26,7 @@ h5_reset=$(echo "$_fields" | cut -f5)
 d7_used=$(echo "$_fields" | cut -f6)
 d7_reset=$(echo "$_fields" | cut -f7)
 model_id=$(echo "$_fields" | cut -f8)
+cost=$(echo "$_fields" | cut -f9)
 
 # Path
 # Show ~ for home directory prefix
@@ -93,6 +95,11 @@ WHITE="${ESC}[37m"
 MUTED="${ESC}[38;5;246m"  # 显式浅灰(#949494),比终端 DIM 更不显眼且不受主题 DIM 映射影响
 DIM="${ESC}[2m"
 RESET="${ESC}[0m"
+
+# 会话累计费用估算(按 API 标价,非订阅实际扣费),用来反映会话用量的相对大小。
+# 不足 $0.01 时不显示。
+cost_str=$(LC_ALL=C awk -v c="$cost" 'BEGIN{ if (c >= 0.005) printf "$%.2f", c }')
+[ -n "$cost_str" ] && cost_str=" ${DIM}${cost_str}${RESET}"
 
 # Context window info
 ctx_str=""
@@ -332,10 +339,10 @@ fi
 # 有账户明细时别名已跟随额度类型；否则在模型旁展示，以便无额度时也能辨认线路。
 [ -n "$cliproxy_detail" ] && provider_str=""
 
-# Compose output: path  [git]  model  [time]  ctx | 官方额度 | CLIProxyAPI逐账户额度
+# Compose output: path  [git]  model  [time]  $cost  ctx | 官方额度 | CLIProxyAPI逐账户额度
 # 账户在终端宽度内保持同一行;超宽时只在账户边界换行,不拆散单个账户的额度窗口。
-_base_line=$(printf "${BOLD}${WHITE}%s${RESET}${GREEN}%s${RESET}  ${CYAN}%s${RESET}%s  [%s]%s%s%s" \
-  "$display_path" "$git_status_str" "$model" "$provider_str" "$time_str" "$ctx_str" "$quota_str" "$cliproxy_str")
+_base_line=$(printf "${BOLD}${WHITE}%s${RESET}${GREEN}%s${RESET}  ${CYAN}%s${RESET}%s  [%s]%s%s%s%s" \
+  "$display_path" "$git_status_str" "$model" "$provider_str" "$time_str" "$cost_str" "$ctx_str" "$quota_str" "$cliproxy_str")
 
 # 优先使用继承的 COLUMNS,否则从控制终端读取;非交互环境回退到 120 列。
 terminal_cols=${COLUMNS:-}
