@@ -410,3 +410,37 @@ describe("config dir and refresh throttle", () => {
     expect(runs).toBe(1);
   });
 });
+
+describe("path and git", () => {
+  function renderCwd(cwd: string): string {
+    const result = Bun.spawnSync({
+      cmd: ["sh", statusline],
+      stdin: Buffer.from(JSON.stringify({ cwd, model: { display_name: "Opus" } })),
+      env: { ...process.env, HOME: home, ANTHROPIC_BASE_URL: "", COLUMNS: "500" },
+    });
+    expect(result.exitCode).toBe(0);
+    return stripAnsi(result.stdout.toString());
+  }
+
+  function git(cwd: string, ...args: string[]): string {
+    const result = Bun.spawnSync({
+      cmd: ["git", "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", ...args],
+      cwd,
+      env: { ...process.env, HOME: home },
+    });
+    expect(result.exitCode).toBe(0);
+    return result.stdout.toString().trim();
+  }
+
+  test("shows the branch name, or the short hash on detached HEAD", async () => {
+    const repo = join(home, "repo");
+    await mkdir(repo);
+    git(repo, "init", "-q");
+    git(repo, "symbolic-ref", "HEAD", "refs/heads/feat/x");
+    expect(renderCwd(repo)).toContain("[±feat/x ✓]");
+    git(repo, "commit", "-q", "--allow-empty", "-m", "init");
+    expect(renderCwd(repo)).toContain("[±feat/x ✓]");
+    git(repo, "checkout", "-q", "--detach");
+    expect(renderCwd(repo)).toContain(`[±${git(repo, "rev-parse", "--short", "HEAD")} ✓]`);
+  });
+});

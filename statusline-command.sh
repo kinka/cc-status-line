@@ -39,8 +39,9 @@ fi
 git_branch=""
 git_status_str=""
 if git -C "$cwd" rev-parse --git-dir > /dev/null 2>&1; then
-  git_branch=$(git -C "$cwd" symbolic-ref HEAD 2>/dev/null | sed 's|refs/heads/||') \
+  git_branch=$(git -C "$cwd" symbolic-ref HEAD 2>/dev/null) \
     || git_branch=$(git -C "$cwd" rev-parse --short HEAD 2>/dev/null)
+  git_branch="${git_branch#refs/heads/}"
 
   if [ -n "$git_branch" ]; then
     _index=$(git -C "$cwd" status --porcelain 2>/dev/null)
