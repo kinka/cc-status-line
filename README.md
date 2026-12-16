@@ -22,6 +22,7 @@ Claude Code 状态栏与 CLIProxyAPI（CPA）多实例、多账户额度展示�
 ## 文件
 
 - `statusline-command.sh`：读取 Claude Code status line JSON，渲染状态栏。
+- `statusline.ts`：可选的 Bun 入口，原样转发给同目录的 `statusline-command.sh`。
 - `cliproxy-quota.ts`：通过 CPA management API 代打上游额度接口，写入本地缓存。
 - `cliproxy-config.example.json`：不含真实密钥的通用配置示例。
 - `install.sh`：将运行文件链接到 `~/.claude/`。
@@ -47,6 +48,7 @@ cd ~/space/cc-status-line
 
 ```text
 ~/.claude/statusline-command.sh -> <仓库>/statusline-command.sh
+~/.claude/statusline.ts         -> <仓库>/statusline.ts
 ~/.claude/cliproxy-quota.ts     -> <仓库>/cliproxy-quota.ts
 ```
 
@@ -62,6 +64,8 @@ Claude Code 的 `~/.claude/settings.json` 需要包含：
   }
 }
 ```
+
+如果状态栏没有出现，检查系统级 `managed-settings.json`（Linux 为 `/etc/claude-code/`）是否也配置了 `statusLine`：它会覆盖用户配置。若其中的命令是 `bun ~/.claude/statusline.ts`，安装后的 `statusline.ts` 即可直接对接。
 
 ## 服务商别名
 

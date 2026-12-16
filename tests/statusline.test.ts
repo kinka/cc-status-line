@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -453,5 +453,20 @@ describe("path and git", () => {
     expect(renderCwd(repo)).toContain("[±feat/x ✓]");
     git(repo, "checkout", "-q", "--detach");
     expect(renderCwd(repo)).toContain(`[±${git(repo, "rev-parse", "--short", "HEAD")} ✓]`);
+  });
+});
+
+describe("bun entry", () => {
+  // 按安装后的形态(符号链接)运行,确认仍能找到仓库里的 shell 脚本。
+  test("statusline.ts forwards to the shell script through a symlink", async () => {
+    const link = join(claudeDir, "statusline.ts");
+    await symlink(resolve(import.meta.dir, "../statusline.ts"), link);
+    const result = Bun.spawnSync({
+      cmd: [process.execPath, link],
+      stdin: Buffer.from(JSON.stringify({ cwd: join(home, "foo"), model: { display_name: "Opus" } })),
+      env: { ...process.env, HOME: home, ANTHROPIC_BASE_URL: "", COLUMNS: "500" },
+    });
+    expect(result.exitCode).toBe(0);
+    expect(stripAnsi(result.stdout.toString())).toStartWith("~/foo  Opus");
   });
 });

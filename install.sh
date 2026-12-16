@@ -37,6 +37,7 @@ install_link() {
 
 chmod 755 "$REPO_DIR/statusline-command.sh" "$REPO_DIR/cliproxy-quota.ts"
 install_link statusline-command.sh
+install_link statusline.ts
 install_link cliproxy-quota.ts
 
 # 仅清理本仓库旧版本创建的 Python 符号链接,不触碰用户自己的文件。

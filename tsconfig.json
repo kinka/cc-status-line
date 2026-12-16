@@ -8,5 +8,5 @@
     "types": ["bun"],
     "skipLibCheck": true
   },
-  "include": ["cliproxy-quota.ts", "tests/**/*.ts"]
+  "include": ["cliproxy-quota.ts", "statusline.ts", "tests/**/*.ts"]
 }
